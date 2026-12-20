@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Disk | Learn the Shift Cipher</title>
+<meta name="description" content="A friendly, interactive introduction to the Shift (Caesar) Cipher: encrypt, decrypt, and learn how it is broken.">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%233b82f6'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='white'>A</text></svg>">
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#070b17;
+  --surface:#0d1426;
+  --teal:#3b82f6;
+  --deep:#93c5fd;
+  --ink:#e6efff;
+  --mint:#172554;
+  --mist:#111a33;
+  --line:#1e3a6e;
+  --muted:#9fb0cf;
+  --warn:#c2410c;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:72px;
+}
+
+body {
+  font-family:'DM Sans',system-ui,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.65;
+  overflow-x:hidden;
+}
+
+h1,h2,h3 {
+  font-family:'Fraunces',Georgia,serif;
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.01em;
+}
+
+h1 {
+  font-size:clamp(2.3rem,5.5vw,4rem);
+  color:var(--deep);
+}
+
+h2 {
+  font-size:clamp(1.7rem,3.5vw,2.4rem);
+  margin-bottom:14px;
+}
+
+h3 {
+  font-size:1.2rem;
+  margin:18px 0 8px;
+}
+
+p {
+  margin-bottom:12px;
+  color:var(--muted);
+}
+
+code {
+  font-family:ui-monospace,Menlo,monospace;
+  background:var(--mint);
+  color:var(--deep);
+  padding:.1em .5em;
+  border-radius:8px;
+  font-size:.92em;
+}
+
+.small { font-size:.88rem; }
+
+.lead {
+  font-size:1.1rem;
+  max-width:62ch;
+}
+
+.nav {
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px clamp(16px,4vw,48px);
+  background:rgba(7,11,23,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:1.2rem;
+  color:var(--deep);
+  text-decoration:none;
+}
+
+nav {
+  display:flex;
+  gap:6px;
+}
+
+nav a {
+  padding:8px 14px;
+  border-radius:99px;
+  color:var(--ink);
+  text-decoration:none;
+  font-weight:500;
+  font-size:.95rem;
+  transition:background .2s,color .2s;
+}
+
+nav a:hover,
+nav a.active {
+  background:var(--mint);
+  color:var(--deep);
+}
+
+.burger {
+  display:none;
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:99px;
+  padding:8px 16px;
+  font:inherit;
+  font-weight:500;
+  color:var(--deep);
+  cursor:pointer;
+}
+
+.split {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:calc(100vh - 62px);
+}
+
+.hero-text {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(24px,6vw,90px);
+  background:transparent;
+}
+
+.hero-text p {
+  font-size:1.15rem;
+  max-width:46ch;
+  margin:18px 0 26px;
+}
+
+.hero-disk {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:32px 20px;
+  background:radial-gradient(circle at 30% 20%,#1e3a8a 0,var(--mint) 55%,#060a14 100%);
+  position:relative;
+  overflow:hidden;
+}
+
+#disk {
+  width:min(100%,460px);
+  height:auto;
+  filter:drop-shadow(0 20px 40px rgba(59,130,246,.4));
+  animation:pop 1s cubic-bezier(.2,.8,.2,1) backwards,float 6s ease-in-out 1s infinite;
+}
+
+#disk text {
+  font-family:'DM Sans',sans-serif;
+  font-weight:700;
+  text-anchor:middle;
+  dominant-baseline:central;
+}
+
+#inner {
+  transform-origin:180px 180px;
+  transition:transform .7s cubic-bezier(.3,1.3,.5,1);
+}
+
+.dial {
+  margin-top:14px;
+  font-weight:500;
+}
+
+.dial b {
+  color:var(--teal);
+  font-size:1.3rem;
+}
+
+input[type=range] {
+  width:min(320px,90%);
+  accent-color:var(--teal);
+  margin:8px 0;
+}
+
+.cta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+
+.btn {
+  font:inherit;
+  font-weight:700;
+  padding:12px 26px;
+  border-radius:99px;
+  border:2px solid var(--teal);
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  transition:transform .15s,box-shadow .25s,background .2s;
+  position:relative;
+  overflow:hidden;
+}
+
+.btn:hover { transform:translateY(-2px); }
+.btn:active { transform:scale(.97); }
+
+.solid {
+  background:linear-gradient(135deg,#38bdf8,var(--teal));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(59,130,246,.3);
+}
+
+.solid:hover {
+  box-shadow:0 12px 26px rgba(59,130,246,.45);
+}
+
+.line {
+  background:var(--surface);
+  color:var(--deep);
+}
+
+.line:hover { background:var(--mint); }
+
+.plain {
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+}
+
+.plain:hover { color:var(--warn); }
+
+.solid::after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:-75%;
+  width:45%;
+  height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);
+  transform:skewX(-20deg);
+  animation:sweep 3.6s ease-in-out infinite;
+}
+
+.row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:16px 0;
+}
+
+.chip {
+  font:inherit;
+  font-size:.82rem;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--deep);
+  padding:4px 12px;
+  border-radius:99px;
+  cursor:pointer;
+  margin:2px;
+  transition:.2s;
+}
+
+.chip:hover {
+  background:var(--mint);
+  border-color:var(--teal);
+  transform:translateY(-2px) scale(1.06);
+}
+
+.tool { min-height:auto; }
+
+.pane { padding:clamp(24px,5vw,64px); }
+
+.in-pane {
+  background:linear-gradient(160deg,var(--mist),var(--mint));
+}
+
+.out-pane {
+  background:var(--surface);
+  border-left:1px solid var(--line);
+}
+
+label {
+  display:block;
+  font-weight:700;
+  font-size:.9rem;
+  margin:14px 0 6px;
+  color:var(--deep);
+}
+
+textarea,
+input[type=number] {
+  width:100%;
+  font:inherit;
+  padding:14px 16px;
+  border:2px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--ink);
+  transition:border-color .2s,box-shadow .2s;
+}
+
+textarea {
+  resize:vertical;
+  min-height:140px;
+}
+
+textarea:focus,
+input[type=number]:focus {
+  border-color:var(--teal);
+  outline:none;
+  box-shadow:0 0 0 4px rgba(59,130,246,.15);
+}
+
+.error {
+  color:var(--warn);
+  min-height:1.5em;
+  font-size:.9rem;
+  margin:6px 0 0;
+}
+
+.badge {
+  font-size:.75rem;
+  font-weight:700;
+  background:var(--mint);
+  color:var(--deep);
+  padding:4px 12px;
+  border-radius:99px;
+  margin-left:8px;
+}
+
+.output {
+  min-height:130px;
+  padding:18px;
+  border-radius:16px;
+  background:var(--mist);
+  border:2px dashed var(--line);
+  font-family:ui-monospace,Menlo,monospace;
+  font-size:1.05rem;
+  word-break:break-word;
+  white-space:pre-wrap;
+  color:var(--muted);
+}
+
+.output.filled {
+  color:var(--deep);
+  border:2px solid var(--teal);
+  background:var(--surface);
+  animation:rise .45s ease;
+}
+
+@keyframes rise {
+  from { opacity:0; transform:translateY(8px); }
+}
+
+.trace {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-height:50px;
+}
+
+.pair {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:var(--mist);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:6px 10px;
+  font-family:ui-monospace,monospace;
+  font-weight:700;
+  animation:rise .4s both;
+}
+
+.pair i {
+  font-style:normal;
+  color:var(--teal);
+  font-size:.8rem;
+  line-height:1;
+}
+
+.pair b { color:var(--deep); }
+
+.page {
+  padding:clamp(48px,8vw,96px) clamp(16px,6vw,90px);
+  max-width:1200px;
+  margin:0 auto;
+}
+
+.tint {
+  max-width:none;
+  background:var(--mist);
+}
+
+.tint>* {
+  max-width:1100px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.cards3 {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+  margin:24px 0;
+}
+
+.split2 {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin:18px auto;
+}
+
+.card {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 10px 30px rgba(0,0,0,.07);
+  transition:transform .25s,box-shadow .25s;
+}
+
+.card:hover {
+  transform:translateY(-4px);
+  box-shadow:0 16px 36px rgba(0,0,0,.14);
+  border-color:var(--teal);
+}
+
+.card h3 { margin-top:0; }
+.card code { display:inline-block; margin-bottom:10px; }
+
+.steps {
+  padding-left:22px;
+  margin-bottom:12px;
+  color:var(--muted);
+  display:grid;
+  gap:4px;
+}
+
+.list {
+  padding-left:22px;
+  display:grid;
+  gap:8px;
+  color:var(--muted);
+  max-width:75ch;
+  margin-bottom:12px;
+}
+
+.list b { color:var(--ink); }
+
+.brute {
+  margin-top:14px;
+  max-height:320px;
+  overflow:auto;
+  display:grid;
+  gap:6px;
+}
+
+.brute button {
+  text-align:left;
+  font-family:ui-monospace,monospace;
+  font-size:.85rem;
+  padding:8px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--mist);
+  color:var(--ink);
+  cursor:pointer;
+  word-break:break-word;
+  transition:.2s;
+}
+
+.brute button:hover {
+  border-color:var(--teal);
+  background:var(--mint);
+}
+
+.brute b {
+  color:var(--teal);
+  margin-right:8px;
+}
+
+.freq {
+  display:flex;
+  align-items:flex-end;
+  gap:3px;
+  height:160px;
+  margin-top:16px;
+  border-bottom:2px solid var(--line);
+}
+
+.freq div {
+  flex:1;
+  min-width:0;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  font-size:.62rem;
+  color:var(--muted);
+  font-family:ui-monospace,monospace;
+}
+
+.freq span {
+  width:100%;
+  border-radius:5px 5px 0 0;
+  background:#93c5fd;
+  transition:height .6s;
+  min-height:2px;
+  transform-origin:bottom;
+  animation:grow .8s cubic-bezier(.2,.8,.2,1) backwards;
+}
+
+.freq .top span { background:var(--teal); }
+
+footer {
+  text-align:center;
+  padding:32px 16px;
+  color:var(--muted);
+  font-size:.88rem;
+  border-top:1px solid var(--line);
+}
+
+.toast {
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translate(-50%,40px);
+  opacity:0;
+  background:var(--teal);
+  color:#fff;
+  padding:12px 22px;
+  border-radius:99px;
+  transition:.3s;
+  z-index:50;
+  pointer-events:none;
+}
+
+.toast.show {
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+body::before {
+  content:"";
+  position:fixed;
+  inset:-10%;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(600px 400px at 15% 10%,rgba(59,130,246,.2),transparent 60%),radial-gradient(500px 400px at 85% 35%,rgba(34,211,238,.13),transparent 60%),radial-gradient(600px 500px at 50% 100%,rgba(99,102,241,.16),transparent 60%);
+  animation:drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from { transform:translate3d(0,0,0) scale(1); }
+  to { transform:translate3d(-3%,4%,0) scale(1.12); }
+}
+
+@keyframes shine {
+  to { background-position:300% 0; }
+}
+
+@keyframes float {
+  50% { transform:translateY(-14px); }
+}
+
+@keyframes pop {
+  from { transform:scale(.7) rotate(-25deg); }
+}
+
+@keyframes sweep {
+  0% { left:-75%; }
+  60%,100% { left:130%; }
+}
+
+@keyframes orb {
+  to { transform:translate(40px,30px) scale(1.25); }
+}
+
+@keyframes grow {
+  from { transform:scaleY(0); }
+}
+
+@keyframes bump {
+  50% { transform:scale(1.6); color:#22d3ee; }
+}
+
+h1 {
+  background:linear-gradient(90deg,#93c5fd,#22d3ee,#3b82f6,#93c5fd);
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:transparent;
+  animation:shine 7s linear infinite,up .9s cubic-bezier(.2,.7,.2,1) both;
+}
+
+@keyframes up {
+  from { opacity:0; transform:translateY(28px); }
+}
+
+.hero-text>p { animation:up .9s .2s cubic-bezier(.2,.7,.2,1) both; }
+.hero-text>.cta { animation:up .9s .4s cubic-bezier(.2,.7,.2,1) both; }
+
+.hero-disk::before,
+.hero-disk::after {
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  filter:blur(45px);
+  animation:orb 9s ease-in-out infinite alternate;
+}
+
+.hero-disk::before {
+  width:230px;
+  height:230px;
+  background:#22d3ee;
+  top:-50px;
+  left:-50px;
+  opacity:.25;
+}
+
+.hero-disk::after {
+  width:270px;
+  height:270px;
+  background:#3b82f6;
+  bottom:-70px;
+  right:-70px;
+  opacity:.32;
+  animation-delay:-4s;
+}
+
+.hero-disk>* { position:relative; z-index:1; }
+
+.logo svg { transition:transform .9s cubic-bezier(.3,1.3,.5,1); }
+.logo:hover svg { transform:rotate(360deg); }
+
+.dial b { display:inline-block; }
+.dial b.bump { animation:bump .35s; }
+
+html.js .reveal:not(.in) { opacity:0; }
+html.js .reveal.in { animation:up .8s var(--d,0s) cubic-bezier(.2,.7,.2,1) backwards; }
+
+.btn:focus-visible,
+.chip:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+nav a:focus-visible,
+.burger:focus-visible {
+  outline:3px solid #93c5fd;
+  outline-offset:2px;
+}
+
+@media(max-width:860px) {
+  .burger { display:block; }
+
+  nav {
+    display:none;
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    flex-direction:column;
+    background:var(--surface);
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+  }
+
+  nav.open { display:flex; }
+
+  .split,
+  .split2,
+  .cards3 {
+    grid-template-columns:1fr;
+  }
+
+  .split { min-height:0; }
+
+  .out-pane {
+    border-left:0;
+    border-top:1px solid var(--line);
+  }
+}
+
+@media(max-width:560px) {
+  .cards3 { grid-template-columns:1fr; }
+  .btn { flex:1; text-align:center; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="nav">
+  <a class="logo" href="#home">
+    <svg width="26" height="26" viewBox="0 0 26 26">
+      <circle cx="13" cy="13" r="11" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+      <circle cx="13" cy="13" r="5" fill="#3b82f6"/>
+    </svg>
+    Cipher Disk
+  </a>
+
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">Menu</button>
+
+  <nav id="menu">
+    <a href="#home">Home</a>
+    <a href="#tool">Encrypt / Decrypt</a>
+    <a href="#how">How It Works</a>
+    <a href="#security">Security Analysis</a>
+    <a href="#apps">Applications</a>
+  </nav>
+</header>
+
+<section class="hero split" id="home">
+
+  <div class="hero-text">
+    <h1>Shift every letter.<br>Hide the message.</h1>
+
+    <p>The Shift Cipher is the simplest way to scramble text and the best place to start learning cryptography. Turn the dial and watch the alphabet slide.</p>
+
+    <div class="cta">
+      <a class="btn solid" href="#tool">Try it now</a>
+      <a class="btn line" href="#how">See how it works</a>
+    </div>
+  </div>
+
+  <div class="hero-disk">
+    <svg id="disk" viewBox="0 0 360 360" role="img" aria-label="Cipher disk. Outer ring is the plain alphabet, inner ring is the cipher alphabet."></svg>
+
+    <label class="dial" for="wheel">Shift key: <b id="wheelKey">3</b></label>
+    <input type="range" id="wheel" min="0" max="25" value="3">
+    <p class="small" id="wheelNote"></p>
+  </div>
+
+</section>
+
+<section class="tool split" id="tool">
+
+  <div class="pane in-pane">
+    <h2>Your message</h2>
+
+    <label for="text">Plaintext or ciphertext</label>
+    <textarea id="text" rows="6" placeholder="Type here, e.g. Meet me at 9:30!"></textarea>
+
+    <label for="key">Shift key (any whole number)</label>
+    <input id="key" type="number" value="3" step="1">
+
+    <p class="error" id="error" role="alert"></p>
+
+    <div class="row">
+      <button class="btn solid" id="encrypt">Encrypt</button>
+      <button class="btn line" id="decrypt">Decrypt</button>
+      <button class="btn plain" id="clear">Clear</button>
+    </div>
+
+    <p class="small">Quick examples:
+      <button class="chip" data-t="HELLO" data-k="3">HELLO, key 3</button>
+      <button class="chip" data-t="KHOOR" data-k="3">KHOOR, key 3</button>
+      <button class="chip" data-t="Attack at Dawn 2026!" data-k="13">key 13</button>
+    </p>
+  </div>
+
+  <div class="pane out-pane">
+    <h2>Result <span class="badge" id="mode">waiting</span></h2>
+
+    <div class="output" id="output" aria-live="polite">Your result will appear here.</div>
+
+    <div class="row">
+      <button class="btn solid" id="copy">Copy result</button>
+      <button class="btn line" id="swap">Use result as input</button>
+    </div>
+
+    <h3>Letter by letter</h3>
+    <div class="trace" id="trace">
+      <span class="small">Run Encrypt or Decrypt to see each letter move.</span>
+    </div>
+  </div>
+
+</section>
+
+<section class="page" id="how">
+
+  <h2>How the Shift Cipher works</h2>
+
+  <p class="lead">Every letter moves a fixed number of places along the alphabet. That number is the key. When the end is reached, the count wraps back to A.</p>
+
+  <div class="cards3">
+
+    <div class="card">
+      <h3>Encrypt</h3>
+      <code>C = (P + k) mod 26</code>
+      <p>Number the letters A=0 to Z=25, add the key, and wrap around.</p>
+    </div>
+
+    <div class="card">
+      <h3>Decrypt</h3>
+      <code>P = (C − k) mod 26</code>
+      <p>Subtract the same key to slide each letter back.</p>
+    </div>
+
+    <div class="card">
+      <h3>Everything else</h3>
+      <p>Uppercase stays uppercase, lowercase stays lowercase. Spaces, digits and symbols are left alone.</p>
+    </div>
+
+  </div>
+
+  <div class="split2">
+
+    <div class="card">
+      <h3>Encrypting HELLO with key 3</h3>
+
+      <ol class="steps">
+        <li>H is 7. 7 + 3 = 10, which is <b>K</b>.</li>
+        <li>E is 4. 4 + 3 = 7, which is <b>H</b>.</li>
+        <li>L is 11. 11 + 3 = 14, which is <b>O</b> (twice).</li>
+        <li>O is 14. 14 + 3 = 17, which is <b>R</b>.</li>
+      </ol>
+
+      <p>Result: <code>KHOOR</code></p>
+    </div>
+
+    <div class="card">
+      <h3>Decrypting KHOOR with key 3</h3>
+
+      <ol class="steps">
+        <li>K is 10. 10 − 3 = 7, which is <b>H</b>.</li>
+        <li>H is 7. 7 − 3 = 4, which is <b>E</b>.</li>
+        <li>O is 14. 14 − 3 = 11, which is <b>L</b> (twice).</li>
+        <li>R is 17. 17 − 3 = 14, which is <b>O</b>.</li>
+      </ol>
+
+      <p>Wrap-around: <code>A</code> with key 3 decrypts to <code>X</code>, because (0 − 3) mod 26 = 23.</p>
+    </div>
+
+  </div>
+
+  <p class="small">Mixed example, key 5: <code>Pay $20 by 5pm</code> becomes <code>Ufd $20 gd 5ur</code>.</p>
+
+</section>
+
+<section class="page tint" id="security">
+
+  <h2>Security analysis</h2>
+
+  <h3>Limitations and drawbacks</h3>
+
+  <ul class="list">
+    <li><b>Only 25 useful keys.</b> Anyone can try them all in seconds.</li>
+    <li><b>Patterns survive.</b> A letter always becomes the same letter, so word shapes and letter counts leak.</li>
+    <li><b>No diffusion.</b> Changing one letter of the message changes exactly one letter of the output.</li>
+    <li><b>One known pair reveals the key.</b> If you know one plain and cipher letter, k = C − P.</li>
+    <li><b>No integrity.</b> Nothing stops someone changing the ciphertext without being noticed.</li>
+  </ul>
+
+  <h3>Two attacks you can run</h3>
+  <p>Both attacks use the text in the message box above.</p>
+
+  <div class="split2">
+
+    <div class="card">
+      <h3>Brute-force attack</h3>
+      <p>Try every key from 0 to 25 and look for the one that reads as normal language. Click a row to decrypt with it.</p>
+
+      <button class="btn solid" id="runBrute">Try all 26 keys</button>
+      <div class="brute" id="brute"></div>
+    </div>
+
+    <div class="card">
+      <h3>Frequency analysis</h3>
+      <p>In English, E is the most common letter. The most common letter in the ciphertext probably stands for E, which gives the key.</p>
+
+      <button class="btn line" id="runFreq">Analyze letters</button>
+      <div class="freq" id="freq"></div>
+      <p class="small" id="guess"></p>
+    </div>
+
+  </div>
+
+  <h3>Countermeasures</h3>
+
+  <ul class="list">
+    <li><b>Use modern encryption.</b> AES-256 has 2<sup>256</sup> keys, so brute force is hopeless.</li>
+    <li><b>Authenticate messages.</b> Authenticated modes such as AES-GCM, or an HMAC, reveal tampering.</li>
+    <li><b>Hide letter patterns.</b> Polyalphabetic ciphers like Vigenère flatten frequencies, but are still breakable today.</li>
+    <li><b>Handle keys carefully.</b> Generate them randomly, never reuse them, and store them securely.</li>
+    <li><b>Never invent your own cipher.</b> Use well-reviewed libraries.</li>
+  </ul>
+
+</section>
+
+<section class="page" id="apps">
+
+  <h2>Where it is used</h2>
+
+  <div class="cards3">
+
+    <div class="card">
+      <h3>History</h3>
+      <p>Julius Caesar reportedly used a shift of 3 for military messages.</p>
+    </div>
+
+    <div class="card">
+      <h3>ROT13</h3>
+      <p>A shift of 13 hides spoilers and puzzle answers online. Apply it twice to undo it.</p>
+    </div>
+
+    <div class="card">
+      <h3>Teaching</h3>
+      <p>It introduces keys, modular arithmetic and code-breaking in security courses.</p>
+    </div>
+
+    <div class="card">
+      <h3>Puzzles and games</h3>
+      <p>Escape rooms, geocaching and capture-the-flag contests love shift ciphers.</p>
+    </div>
+
+    <div class="card">
+      <h3>Light obfuscation</h3>
+      <p>Good for hiding text from a casual glance, never for protecting real secrets.</p>
+    </div>
+
+    <div class="card">
+      <h3>Stepping stone</h3>
+      <p>Vigenère and other ciphers are built by using many shifts instead of one.</p>
+    </div>
+
+  </div>
+
+</section>
+
+<footer>
+  Cipher Disk is for learning only. Do not use it to protect real data.
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const STEP = 360 / 26;
+
+const mod = (n,m) => ((n % m) + m) % m;
+
+let last = "";
+
+/* Standard Shift Cipher */
+
+function shiftChar(ch,k) {
+  const c = ch.charCodeAt(0);
+
+  if (c >= 65 && c <= 90)
+    return String.fromCharCode(mod(c-65+k,26)+65);
+
+  if (c >= 97 && c <= 122)
+    return String.fromCharCode(mod(c-97+k,26)+97);
+
+  return ch;
+}
+
+const shiftText = (t,k) =>
+  Array.from(t).map(c => shiftChar(c,k)).join("");
+
+/* Cipher Disk */
+
+(function buildDisk() {
+
+  const ring = (r,fill) =>
+    [...A].map((l,i) =>
+      `<text transform="rotate(${i*STEP} 180 180)" x="180" y="${180-r}" font-size="15" fill="${fill}">${l}</text>`
+    ).join("");
+
+  $("disk").innerHTML =
+    `<circle cx="180" cy="180" r="176" fill="#0d1426" stroke="#1e3a6e" stroke-width="2"/>` +
+    ring(150,"#93c5fd") +
+    `<g id="inner"><circle cx="180" cy="180" r="128" fill="#3b82f6"/><circle cx="180" cy="180" r="90" fill="#38bdf8" opacity=".55"/>${ring(108,"#fff")}</g>` +
+    `<circle cx="180" cy="180" r="66" fill="#0d1426" stroke="#1e3a6e" stroke-width="2"/>` +
+    `<text x="180" y="168" font-size="12" fill="#9fb0cf">A becomes</text>` +
+    `<text id="mapText" x="180" y="196" font-size="30" fill="#93c5fd" style="font-family:Fraunces,serif">D</text>`;
+
+})();
+
+function setWheel(k) {
+
+  const n = mod(k,26);
+
+  $("inner").style.transform = `rotate(${-n*STEP}deg)`;
+  $("wheel").value = n;
+  $("wheelKey").textContent = n;
+
+  $("wheelKey").classList.remove("bump");
+  void $("wheelKey").offsetWidth;
+  $("wheelKey").classList.add("bump");
+
+  $("mapText").textContent = A[n];
+
+  $("wheelNote").textContent =
+    `Outer ring is the message, inner ring is the code. With key ${n}, A → ${A[n]}, B → ${A[mod(1+n,26)]}, C → ${A[mod(2+n,26)]}.`;
+
+}
+
+$("wheel").addEventListener("input",e => {
+  $("key").value = e.target.value;
+  setWheel(+e.target.value);
+});
+
+$("key").addEventListener("input",e => {
+  if (/^-?\d+$/.test(e.target.value))
+    setWheel(+e.target.value);
+});
+
+setWheel(3);
+
+/* Helpers */
+
+function toast(m) {
+
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("show");
+
+  clearTimeout(toast.id);
+
+  toast.id = setTimeout(() =>
+    t.classList.remove("show"),1800);
+
+}
+
+function readKey() {
+
+  const v = $("key").value.trim();
+
+  if (!/^-?\d+$/.test(v)) {
+    $("error").textContent =
+      "Enter the key as a whole number, for example 3.";
+    return null;
+  }
+
+  $("error").textContent = "";
+
+  return +v;
+
+}
+
+function showTrace(text,k) {
+
+  const pairs = [];
+
+  for (const ch of text) {
+
+    if (!/[A-Za-z]/.test(ch)) continue;
+
+    pairs.push(
+      `<div class="pair" style="animation-delay:${pairs.length*40}ms"><b>${ch}</b><i>↓</i><b>${shiftChar(ch,k)}</b></div>`
+    );
+
+    if (pairs.length === 14) break;
+
+  }
+
+  $("trace").innerHTML =
+    pairs.join("") ||
+    '<span class="small">No letters to show.</span>';
+
+}
+
+function run(sign) {
+
+  const k = readKey();
+
+  if (k === null) return;
+
+  const text = $("text").value;
+
+  if (!text) {
+    $("error").textContent = "Type a message first.";
+    $("text").focus();
+    return;
+  }
+
+  last = shiftText(text,sign*k);
+
+  const o = $("output");
+
+  o.textContent = last;
+  o.classList.remove("filled");
+
+  void o.offsetWidth;
+
+  o.classList.add("filled");
+
+  $("mode").textContent =
+    sign > 0 ? "encrypted" : "decrypted";
+
+  showTrace(text,sign*k);
+
+  setWheel(k);
+
+}
+
+/* Buttons */
+
+$("encrypt").onclick = () => run(1);
+$("decrypt").onclick = () => run(-1);
+
+$("copy").onclick = async () => {
+
+  if (!last) return toast("Nothing to copy yet.");
+
+  try {
+    await navigator.clipboard.writeText(last);
+  }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = last;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
+
+  toast("Result copied.");
+
+};
+
+$("swap").onclick = () => {
+
+  if (!last) return toast("Nothing to use yet.");
+
+  $("text").value = last;
+  $("text").focus();
+
+  toast("Result moved to the message box.");
+
+};
+
+$("clear").onclick = () => {
+
+  $("text").value = "";
+  $("key").value = 3;
+
+  last = "";
+
+  setWheel(3);
+
+  $("output").textContent = "Your result will appear here.";
+  $("output").classList.remove("filled");
+
+  $("mode").textContent = "waiting";
+  $("error").textContent = "";
+
+  $("trace").innerHTML =
+    '<span class="small">Run Encrypt or Decrypt to see each letter move.</span>';
+
+  $("brute").innerHTML = "";
+  $("freq").innerHTML = "";
+  $("guess").textContent = "";
+
+  $("text").focus();
+
+};
+
+document.querySelectorAll(".chip").forEach(c => {
+
+  c.addEventListener("click",() => {
+
+    $("text").value = c.dataset.t;
+    $("key").value = c.dataset.k;
+
+    setWheel(+c.dataset.k);
+
+    $("error").textContent = "";
+
+  });
+
+});
+
+$("key").addEventListener("keydown",e => {
+  if (e.key === "Enter") run(1);
+});
+
+/* Security Attacks */
+
+const source = () =>
+  $("text").value.trim() || last;
+
+$("runBrute").onclick = () => {
+
+  const s = source();
+
+  if (!s)
+    return toast("Type some ciphertext in the message box first.");
+
+  const box = $("brute");
+
+  box.innerHTML = "";
+
+  for (let k=0;k<26;k++) {
+
+    const b = document.createElement("button");
+
+    b.style.animationDelay = k*25+"ms";
+
+    b.innerHTML = `<b>key ${k}</b>`;
+
+    b.append(shiftText(s.slice(0,70),-k));
+
+    b.onclick = () => {
+
+      $("key").value = k;
+
+      run(-1);
+
+      $("tool").scrollIntoView({
+        behavior:"smooth"
+      });
+
+    };
+
+    box.appendChild(b);
+
+  }
+
+};
+
+$("runFreq").onclick = () => {
+
+  const s = source()
+    .toUpperCase()
+    .replace(/[^A-Z]/g,"");
+
+  if (s.length < 5)
+    return toast("Enter at least a few letters first.");
+
+  const n = Array(26).fill(0);
+
+  for (const c of s)
+    n[c.charCodeAt(0)-65]++;
+
+  const max = Math.max(...n);
+  const top = n.indexOf(max);
+  const key = mod(top-4,26);
+
+  $("freq").innerHTML = n.map((v,i) =>
+    `<div class="${i===top?"top":""}"><span style="height:${(v/max)*100}%"></span>${A[i]}</div>`
+  ).join("");
+
+  $("guess").textContent =
+    `Most common letter: ${A[top]}. If it stands for E, the key is ${key}. That gives: "${shiftText(source().slice(0,40),-key)}". Short messages can fool this, so check that it reads sensibly.`;
+
+};
+
+/* Navigation */
+
+const menu = $("menu");
+const burger = $("burger");
+
+burger.onclick = () => {
+
+  burger.setAttribute(
+    "aria-expanded",
+    menu.classList.toggle("open")
+  );
+
+};
+
+menu.querySelectorAll("a").forEach(a => {
+
+  a.addEventListener("click",() => {
+
+    menu.classList.remove("open");
+
+    burger.setAttribute("aria-expanded",false);
+
+  });
+
+});
+
+const links = [...menu.querySelectorAll("a")];
+
+const spy = new IntersectionObserver(es => {
+
+  es.forEach(e => {
+
+    if (e.isIntersecting) {
+
+      links.forEach(a =>
+        a.classList.toggle(
+          "active",
+          a.hash === "#"+e.target.id
+        )
+      );
+
+    }
+
+  });
+
+},{rootMargin:"-45% 0px -50% 0px"});
+
+links.forEach(a =>
+  spy.observe(document.querySelector(a.hash))
+);
+
+/* Scroll Reveal */
+
+const rv = [
+  ...document.querySelectorAll(
+    ".page>h2,.page>h3,.page>p,.page>ul,.card,.pane"
+  )
+];
+
+rv.forEach(el => {
+
+  el.classList.add("reveal");
+
+  el.style.setProperty(
+    "--d",
+    (([...el.parentNode.children].indexOf(el))%3)*.12+"s"
+  );
+
+});
+
+const io = new IntersectionObserver(es => {
+
+  es.forEach(e => {
+
+    if (e.isIntersecting) {
+
+      e.target.classList.add("in");
+
+      io.unobserve(e.target);
+
+    }
+
+  });
+
+},{threshold:.12});
+
+rv.forEach(el => io.observe(el));
+
+</script>
+
+</body>
+</html>
